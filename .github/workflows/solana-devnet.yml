@@ -40,8 +40,13 @@ jobs:
         run: |
           ls -la target/deploy/
           for i in 1 2 3; do solana airdrop 2 || true; sleep 5; done
-          solana balance
+          lamports=$(solana balance --lamports | cut -d' ' -f1)
+          if [ "$lamports" -lt 80000000 ]; then
+            echo "::notice::Deployer has $lamports lamports on devnet; fund it from https://faucet.solana.com and run this workflow again."
+            echo "skip=1" >> "$GITHUB_ENV"
+          fi
       - name: Deploy
+        if: env.skip != '1'
         run: |
           solana program deploy target/deploy/qwardlabs_sol_vault.so \
             --program-id "$RUNNER_TEMP/program.json" --max-sign-attempts 30
