@@ -53,6 +53,21 @@
           <p class="note">CA dicek dulu di chain: harus token yang diluncurkan factory launchpad, dan curve-nya harus menunjuk balik ke token itu. Website langsung memakai nilai baru tanpa build ulang.</p>
         </section>
 
+        <!-- deploy vault -->
+        <section class="card">
+          <div class="head"><h2>Deploy QwardVault</h2></div>
+          <p class="muted">Deploy kontrak vault Qward ke Robinhood Chain dari wallet kamu. Wallet yang deploy tidak punya hak apa pun atas kontraknya: vault ini tanpa owner dan tanpa admin.</p>
+          <div class="kv">
+            <div><span>Vault sekarang</span><b class="mono" data-dv-current>–</b></div>
+            <div><span>Wallet</span><b class="mono" data-dv-wallet>belum connect</b></div>
+            <div><span>Perkiraan gas</span><b class="mono" data-dv-gas>–</b></div>
+          </div>
+          <div class="row">
+            <button class="pill solid wide" type="button" data-dv-go disabled>Deploy QwardVault</button>
+          </div>
+          <p class="msg" data-dv-msg></p>
+          <div class="info" data-dv-out hidden></div>
+        </section>
         <!-- buyback V2 (on-chain, automatic) -->
         <section class="card">
           <div class="head">

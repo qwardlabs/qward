@@ -1,5 +1,7 @@
 // Admin page: password login (server-side, deploy/admin/server.mjs), token CA + buy link, buyback on the launchpad V2 (automatic, on-chain) and manual buys on the bonding curve.
 import "./admin.css";
+import { QWARD_VAULT_INITCODE } from "./vault-initcode";
+import { VAULT_ADDRESS } from "../config";
 import { encodeAbiParameters, keccak256, type Address, type EIP1193Provider, type Hex, type WalletClient, createWalletClient, custom, formatEther, formatUnits, getAddress, isAddress, parseAbi, parseAbiItem, parseEther } from "viem";
 import { explain, publicClient, robinhood, txUrl } from "../app/chain";
 import { WC_PROJECT_ID, connectWalletConnect, qrDataUrl } from "../app/walletconnect";
@@ -285,6 +287,7 @@ function syncButtons() {
 
 async function refresh() {
   syncV2Safe();
+  void syncDeploy();
   if (!W.account) return syncButtons();
   $("[data-bb-wallet]").textContent = short(W.account);
   const eth = await publicClient.getBalance({ address: W.account });
@@ -514,6 +517,52 @@ $("[data-v2-release]").addEventListener("click", async () => {
     await loadV2();
   } catch (e) {
     msg("[data-v2-msg]", explain(e), "err");
+  }
+});
+
+
+// ---------------------------------------------------------------- deploy QwardVault
+$("[data-dv-current]").textContent = short(VAULT_ADDRESS);
+async function syncDeploy() {
+  const btn = $<HTMLButtonElement>("[data-dv-go]");
+  btn.disabled = !W.account;
+  if (!W.account) return;
+  $("[data-dv-wallet]").textContent = short(W.account);
+  try {
+    const [gas, price] = await Promise.all([publicClient.estimateGas({ account: W.account, data: QWARD_VAULT_INITCODE }), publicClient.getGasPrice()]);
+    $("[data-dv-gas]").textContent = `${gas.toLocaleString("en-US")} gas ≈ ${Number(formatEther(gas * price)).toFixed(6)} ETH`;
+  } catch (e) {
+    $("[data-dv-gas]").textContent = explain(e);
+  }
+}
+$("[data-dv-go]").addEventListener("click", async () => {
+  if (!W.account || !W.client) return;
+  const btn = $<HTMLButtonElement>("[data-dv-go]");
+  btn.disabled = true;
+  try {
+    msg("[data-dv-msg]", "Setujui deploy di wallet…");
+    const hash = (await W.client.sendTransaction({ account: W.account, chain: robinhood, data: QWARD_VAULT_INITCODE })) as Hex;
+    msg("[data-dv-msg]", "Menunggu konfirmasi…");
+    const r = await publicClient.waitForTransactionReceipt({ hash, timeout: 300_000 });
+    if (r.status !== "success" || !r.contractAddress) throw new Error(`Deploy gagal: ${hash}`);
+    const code = await publicClient.getCode({ address: r.contractAddress });
+    if (!code || code === "0x") throw new Error("Kontrak tidak ditemukan setelah deploy.");
+    const el = $("[data-dv-msg]");
+    el.className = "msg ok";
+    el.replaceChildren("Deploy berhasil. ", Object.assign(document.createElement("a"), { href: txUrl(hash), target: "_blank", rel: "noopener", textContent: "Lihat transaksi" }));
+    const out = $("[data-dv-out]");
+    out.innerHTML = "";
+    for (const [k, v] of [["Alamat vault baru", r.contractAddress], ["Block", String(r.blockNumber)]]) {
+      const d = document.createElement("div");
+      d.innerHTML = '<span class="muted"></span> <b class="mono"></b>';
+      d.querySelector("span")!.textContent = k;
+      d.querySelector("b")!.textContent = v;
+      out.appendChild(d);
+    }
+    show(out, true);
+  } catch (e) {
+    msg("[data-dv-msg]", explain(e), "err");
+    btn.disabled = false;
   }
 });
 
