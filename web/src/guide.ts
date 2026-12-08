@@ -14,7 +14,7 @@ const term = (lines: string[]) =>
     .join("\n")}</pre>`;
 
 const APP = "qwardlabs.com/app";
-const VAULT = "0xC7FcF9965eed6E36b9E3E70C33C976e381d41B37";
+const VAULT = "0x692a9e52c14Eab358a51712CCb8188e132bba3E7";
 
 const WEB: Step[] = [
   {
@@ -100,7 +100,7 @@ const CLI: Step[] = [
     where: "terminal",
     screen: term([
       "# dry run first (read-only)",
-      "$ qward simulate --from 0xYOU --to 0xC7Fc…1B37 --data <calldata> --value 1000000000000000",
+      "$ qward simulate --from 0xYOU --to 0x692a…a3E7 --data <calldata> --value 1000000000000000",
       `$ cast send ${VAULT.slice(0, 10)}… "depositAndCommit(bytes32)" 0x6f7e…a80f \\`,
       "    --value 0.001ether --rpc-url https://rpc.mainnet.chain.robinhood.com",
     ]),

@@ -8,5 +8,5 @@ export const TOKEN_CA = "";
 export const BUY_URL = "";
 
 /** QwardVault on Robinhood Chain mainnet (chain id 4663), source verified on Sourcify. */
-export const VAULT_ADDRESS = "0xC7FcF9965eed6E36b9E3E70C33C976e381d41B37";
+export const VAULT_ADDRESS = "0x692a9e52c14Eab358a51712CCb8188e132bba3E7";
 export const VAULT_EXPLORER = `https://robinhoodchain.blockscout.com/address/${VAULT_ADDRESS}`;

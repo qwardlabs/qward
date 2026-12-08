@@ -267,18 +267,18 @@ qward account sign … --to 0xACCOUNT --data $(cast calldata \
 
 | Network | Contract | Address | Source |
 |---|---|---|---|
-| Robinhood Chain mainnet (4663) | QwardVault | [`0xC7FcF9965eed6E36b9E3E70C33C976e381d41B37`](https://robinhoodchain.blockscout.com/address/0xC7FcF9965eed6E36b9E3E70C33C976e381d41B37) | Sourcify exact match |
+| Robinhood Chain mainnet (4663) | QwardVault | [`0x692a9e52c14Eab358a51712CCb8188e132bba3E7`](https://robinhoodchain.blockscout.com/address/0x692a9e52c14Eab358a51712CCb8188e132bba3E7) | Sourcify exact match |
 
-Qward Labs has not deployed `QwardVault` under its own name yet. Until it does, the app points at this earlier deployment of the same vault logic (no owner, no admin functions; tx `0xb95dfb701f59658cb55b7488618033bb2bc93fbaab165703d81ab1f5f446f518`). To switch, deploy with `script/Deploy.s.sol`, then set the new address in `web/src/config.ts` and in this table.
+Deployed by Qward Labs in block 133,202,900 (tx `0x5ad52722d7ee8d014e3dbd3b6102c85ca42753010e16f13ceea5a4bd76d8e2c9`). The contract has no owner and no admin functions; the deploying wallet has no special rights.
 
 ```bash
-qward status --vault 0xC7FcF9965eed6E36b9E3E70C33C976e381d41B37 --depositor 0xYOU --rpc-url https://rpc.mainnet.chain.robinhood.com
+qward status --vault 0x692a9e52c14Eab358a51712CCb8188e132bba3E7 --depositor 0xYOU --rpc-url https://rpc.mainnet.chain.robinhood.com
 ```
 
-Anyone can check that a deployed vault runs this logic by comparing its code with a local build (after the rename only the trailing metadata hash differs from the earlier deployment):
+Anyone can check that a deployed vault runs this logic by comparing its code with a local build:
 
 ```bash
-cast keccak $(cast code 0xC7FcF9965eed6E36b9E3E70C33C976e381d41B37 --rpc-url https://rpc.mainnet.chain.robinhood.com)
+cast keccak $(cast code 0x692a9e52c14Eab358a51712CCb8188e132bba3E7 --rpc-url https://rpc.mainnet.chain.robinhood.com)
 cd contracts && cast keccak $(forge inspect src/QwardVault.sol:QwardVault deployedBytecode)
 ```
 

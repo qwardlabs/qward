@@ -18,7 +18,7 @@ after(() => server.close());
 
 const post = (p, body, h = {}) => fetch(base + p, { method: "POST", headers: { origin: "http://local.test", "content-type": "application/json", ...h }, body: JSON.stringify(body) });
 const LAUNCHPAD_TOKEN = "0x5ba1e3ef451311b6053b20301c401371cd212cc0"; // a real launchpad token
-const VAULT = "0xC7FcF9965eed6E36b9E3E70C33C976e381d41B37"; // a contract, not a launchpad token
+const VAULT = "0x692a9e52c14Eab358a51712CCb8188e132bba3E7"; // a contract, not a launchpad token
 
 test("rejects a wrong origin", async () => {
   assert.equal((await post("/login", { password: PW }, { origin: "https://evil.test" })).status, 403);

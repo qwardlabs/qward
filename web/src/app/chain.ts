@@ -20,8 +20,8 @@ import { ERROR_TEXT, VAULT_ABI, ZERO32, commitment, formatEth, intentHash, recor
 
 // Robinhood Chain mainnet. The VITE_TEST_* variables exist only for testing the UI against a local anvil node
 // (scripts/web-ui-anvil.md); production builds never set them.
-export const VAULT: Address = getAddress(import.meta.env.VITE_TEST_VAULT ?? "0xC7FcF9965eed6E36b9E3E70C33C976e381d41B37");
-export const DEPLOY_BLOCK = BigInt(import.meta.env.VITE_TEST_DEPLOY_BLOCK ?? "131396987");
+export const VAULT: Address = getAddress(import.meta.env.VITE_TEST_VAULT ?? "0x692a9e52c14Eab358a51712CCb8188e132bba3E7");
+export const DEPLOY_BLOCK = BigInt(import.meta.env.VITE_TEST_DEPLOY_BLOCK ?? "133202900");
 export const EXPLORER = import.meta.env.VITE_TEST_EXPLORER ?? "https://robinhoodchain.blockscout.com";
 
 export const robinhood: Chain = defineChain({
