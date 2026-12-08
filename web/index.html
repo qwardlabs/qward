@@ -119,7 +119,7 @@
               <span class="tag"><b>L3</b><span>Protect</span></span>
               <h3>Post-quantum vault on-chain</h3>
               <p>The chain can verify a hash-based signature, so funds sit where no elliptic-curve key can reach them.</p>
-              <ul class="lv-list"><li>EVM chains<em>live</em></li><li>Robinhood Chain<em>live</em></li><li>Solana<em>in development</em></li></ul>
+              <ul class="lv-list"><li>EVM chains<em>live</em></li><li>Robinhood Chain<em>live</em></li><li>Solana vault<em>soon</em></li></ul>
             </article>
             <article class="card">
               <span class="tag"><b>L2</b><span>Mitigate</span></span>
@@ -160,11 +160,11 @@ $ qward account sign …
               <p>Winternitz keys, signing and calldata from a local CLI. It never sends transactions.</p>
             </article>
             <article class="card">
-              <span class="tag"><span>Solana program</span></span>
+              <span class="tag"><span>Solana vault · soon</span></span>
               <pre>$ cargo test --release
 cross_chain_vector ... ok
 test result: ok. 7 passed</pre>
-              <p>Same signature scheme as the EVM account, so one CLI drives both chains.</p>
+              <p>Same signature scheme as the EVM account, so one CLI will drive both chains. Built and tested; mainnet launch soon.</p>
             </article>
           </div>
         </section>
@@ -183,7 +183,7 @@ test result: ok. 7 passed</pre>
             <details><summary>What happens if I lose my keys or records?</summary><p>The funds cannot be recovered. There is no admin and no reset. Back up the .qward folder offline, optionally password-encrypted.</p></details>
             <details><summary>Does the scanner send my address anywhere?</summary><p>Your browser queries public RPCs and the mempool.space API directly. Nothing goes to a Qward server.</p></details>
             <details><summary>Is the contract audited?</summary><p>Not by an external firm yet. The vault and account contracts are open source (MIT) with unit, fuzz and invariant tests; the scanner and the Solana program are newer. Start with small amounts.</p></details>
-            <details><summary>Which networks are supported?</summary><p>Scanner: Robinhood Chain, Ethereum, Arbitrum, Base, OP Mainnet, BNB Chain, Polygon, Bitcoin and Solana. Vault: Robinhood Chain, using the open-source QwardVault at <a href="https://robinhoodchain.blockscout.com/address/0x692a9e52c14Eab358a51712CCb8188e132bba3E7" target="_blank" rel="noopener">0x692a…a3E7</a>; any EVM chain with the Cancun upgrade can run its own copy. Solana vault: in development.</p></details>
+            <details><summary>Which networks are supported?</summary><p>Scanner: Robinhood Chain, Ethereum, Arbitrum, Base, OP Mainnet, BNB Chain, Polygon, Bitcoin and Solana. Vault: Robinhood Chain, using the open-source QwardVault at <a href="https://robinhoodchain.blockscout.com/address/0x692a9e52c14Eab358a51712CCb8188e132bba3E7" target="_blank" rel="noopener">0x692a…a3E7</a>; any EVM chain with the Cancun upgrade can run its own copy. Solana vault: coming soon.</p></details>
             <details><summary>What is the token?</summary><p>A separate asset from the vault. The vault works without it, and nothing on this page is financial advice.</p></details>
           </div>
         </section>
