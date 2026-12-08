@@ -1,0 +1,51 @@
+name: solana-devnet
+
+# Builds the Solana vault program and deploys (or upgrades) it on devnet at a fixed program id.
+# Devnet SOL is free test currency; fund the deployer from https://faucet.solana.com if the airdrop is rate limited.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: solana/qward-vault
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Solana CLI
+        working-directory: .
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Test
+        run: cargo test --quiet
+      - name: Build (SBF)
+        run: cargo build-sbf
+      - name: Keys
+        env:
+          DEPLOYER: ${{ secrets.SOLANA_DEVNET_DEPLOYER }}
+          PROGRAM: ${{ secrets.SOLANA_DEVNET_PROGRAM }}
+        run: |
+          printf '%s' "$DEPLOYER" > "$RUNNER_TEMP/deployer.json"
+          printf '%s' "$PROGRAM" > "$RUNNER_TEMP/program.json"
+          solana config set --url devnet --keypair "$RUNNER_TEMP/deployer.json"
+          echo "deployer: $(solana address)"
+          echo "program:  $(solana address -k "$RUNNER_TEMP/program.json")"
+      - name: Fund deployer (devnet airdrop)
+        run: |
+          ls -la target/deploy/
+          for i in 1 2 3; do solana airdrop 2 || true; sleep 5; done
+          solana balance
+      - name: Deploy
+        run: |
+          solana program deploy target/deploy/qwardlabs_sol_vault.so \
+            --program-id "$RUNNER_TEMP/program.json" --max-sign-attempts 30
+          solana program show "$(solana address -k "$RUNNER_TEMP/program.json")"
+      - name: Clean up keys
+        if: always()
+        run: rm -f "$RUNNER_TEMP/deployer.json" "$RUNNER_TEMP/program.json"
