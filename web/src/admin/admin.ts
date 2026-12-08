@@ -173,7 +173,9 @@ async function ensureChain(p: EIP1193Provider) {
 }
 
 async function connectWith(p: EIP1193Provider) {
-  const accounts = (await p.request({ method: "eth_requestAccounts" })) as string[];
+  // Use an already-authorized account first: some wallets reject a repeated eth_requestAccounts outright.
+  let accounts = ((await p.request({ method: "eth_accounts" }).catch(() => [])) as string[]) ?? [];
+  if (!accounts.length) accounts = (await p.request({ method: "eth_requestAccounts" })) as string[];
   if (!accounts?.length) throw new Error("Wallet tidak memberi akun.");
   await ensureChain(p);
   W.provider = p;
@@ -318,7 +320,7 @@ let estTimer: number | undefined;
 async function estimate() {
   if (!curve || !W.account) return clearQuote();
   const raw = bbField("amount").value.trim().replace(",", ".");
-  if (!/^d*.?d+$/.test(raw)) return clearQuote();
+  if (!/^\d*\.?\d+$/.test(raw)) return clearQuote();
   const amount = parseEther(raw);
   if (amount <= 0n) return clearQuote();
   try {
