@@ -2,7 +2,7 @@
 import "./admin.css";
 import { QWARD_VAULT_INITCODE } from "./vault-initcode";
 import { VAULT_ADDRESS } from "../config";
-import { encodeAbiParameters, keccak256, type Address, type EIP1193Provider, type Hex, type WalletClient, createWalletClient, custom, formatEther, formatUnits, getAddress, isAddress, parseAbi, parseAbiItem, parseEther } from "viem";
+import { encodeAbiParameters, encodeFunctionData, keccak256, type Address, type EIP1193Provider, type Hex, type WalletClient, createWalletClient, custom, formatEther, formatUnits, getAddress, isAddress, parseAbi, parseAbiItem, parseEther } from "viem";
 import { explain, publicClient, robinhood, txUrl } from "../app/chain";
 import { WC_PROJECT_ID, connectWalletConnect, qrDataUrl } from "../app/walletconnect";
 
@@ -151,6 +151,11 @@ window.addEventListener("eip6963:announceProvider", (e) => {
 window.dispatchEvent(new Event("eip6963:requestProvider"));
 
 const W: { provider?: EIP1193Provider; account?: Address; client?: WalletClient } = {};
+/** Gas limit (+25%) and fee caps filled in by the page, so the wallet does not need to estimate them itself. */
+async function txGas(req: { account: Address; to?: Address; data?: Hex; value?: bigint }) {
+  const [gas, fees] = await Promise.all([publicClient.estimateGas(req), publicClient.estimateFeesPerGas()]);
+  return { gas: (gas * 125n) / 100n, maxFeePerGas: fees.maxFeePerGas * 2n, maxPriorityFeePerGas: fees.maxPriorityFeePerGas };
+}
 const CHAIN_HEX = `0x${robinhood.id.toString(16)}`;
 
 async function ensureChain(p: EIP1193Provider) {
@@ -353,7 +358,8 @@ bbForm.addEventListener("submit", async (e) => {
     if (BigInt(Math.floor(Date.now() / 1000)) - launched < 120n) throw new Error("Token baru diluncurkan kurang dari 2 menit lalu; ada snipe tax tinggi di awal. Tunggu sebentar.");
     const { request } = await publicClient.simulateContract({ address: curve, abi: CURVE_ABI, functionName: "buy", args: [q.amount, q.min, W.account], value: q.amount, account: W.account });
     msg("[data-bb-msg]", "Setujui transaksi di wallet…");
-    const hash = (await W.client.writeContract({ ...request, account: W.account, chain: robinhood })) as Hex;
+    const g = await txGas({ account: W.account, to: curve, data: encodeFunctionData({ abi: CURVE_ABI, functionName: "buy", args: [q.amount, q.min, W.account] }), value: q.amount });
+    const hash = (await W.client.writeContract({ ...request, account: W.account, chain: robinhood, ...g } as never)) as Hex;
     msg("[data-bb-msg]", "Menunggu konfirmasi…");
     const r = await publicClient.waitForTransactionReceipt({ hash, timeout: 180_000 });
     if (r.status !== "success") throw new Error(`Transaksi gagal: ${hash}`);
@@ -490,7 +496,9 @@ async function sendV2(label: string, req: Parameters<typeof publicClient.simulat
   msg("[data-v2-msg]", "Simulasi…");
   const { request } = await publicClient.simulateContract({ ...req, account: W.account } as never);
   msg("[data-v2-msg]", "Setujui transaksi di wallet…");
-  const hash = (await W.client.writeContract({ ...(request as object), account: W.account, chain: robinhood } as never)) as Hex;
+  const r0 = request as unknown as { address: Address; abi: never; functionName: string; args?: readonly unknown[]; value?: bigint };
+  const g = await txGas({ account: W.account, to: r0.address, data: encodeFunctionData({ abi: r0.abi, functionName: r0.functionName, args: r0.args } as never), value: r0.value });
+  const hash = (await W.client.writeContract({ ...(request as object), account: W.account, chain: robinhood, ...g } as never)) as Hex;
   msg("[data-v2-msg]", "Menunggu konfirmasi…");
   const r = await publicClient.waitForTransactionReceipt({ hash, timeout: 180_000 });
   if (r.status !== "success") throw new Error(`Transaksi gagal: ${hash}`);
@@ -541,7 +549,8 @@ $("[data-dv-go]").addEventListener("click", async () => {
   btn.disabled = true;
   try {
     msg("[data-dv-msg]", "Setujui deploy di wallet…");
-    const hash = (await W.client.sendTransaction({ account: W.account, chain: robinhood, data: QWARD_VAULT_INITCODE })) as Hex;
+    const g = await txGas({ account: W.account, data: QWARD_VAULT_INITCODE });
+    const hash = (await W.client.sendTransaction({ account: W.account, chain: robinhood, data: QWARD_VAULT_INITCODE, ...g })) as Hex;
     msg("[data-dv-msg]", "Menunggu konfirmasi…");
     const r = await publicClient.waitForTransactionReceipt({ hash, timeout: 300_000 });
     if (r.status !== "success" || !r.contractAddress) throw new Error(`Deploy gagal: ${hash}`);
