@@ -25,7 +25,16 @@ jobs:
       - name: Test
         run: cargo test --quiet
       - name: Build (SBF)
-        run: cargo build-sbf
+        run: |
+          cargo build-sbf
+          sha256sum target/deploy/qwardlabs_sol_vault.so | tee target/deploy/qwardlabs_sol_vault.so.sha256
+      - name: Upload program binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: qwardlabs_sol_vault
+          path: |
+            solana/qward-vault/target/deploy/qwardlabs_sol_vault.so
+            solana/qward-vault/target/deploy/qwardlabs_sol_vault.so.sha256
       - name: Keys
         env:
           DEPLOYER: ${{ secrets.SOLANA_DEVNET_DEPLOYER }}
