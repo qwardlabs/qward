@@ -1,0 +1,24 @@
+[package]
+name = "qwardlabs-sol-vault"
+version = "0.1.0"
+authors = ["Qward Labs"]
+repository = "https://github.com/qwardlabs/qward"
+edition = "2021"
+description = "Solana vault released only by one-time Winternitz (keccak256) signatures, same scheme as QwardAccount on EVM."
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[features]
+no-entrypoint = []
+
+[dependencies]
+solana-program = "6.0.0"
+
+# Host builds (tests, clients) hash with the sha3 crate; on-chain the keccak syscall is used.
+[target.'cfg(not(target_os = "solana"))'.dependencies]
+solana-keccak-hasher = { version = "3", features = ["sha3"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))', 'cfg(feature, values("custom-heap", "custom-panic"))'] }

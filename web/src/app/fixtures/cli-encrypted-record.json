@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "chain_id": 46630,
+  "vault": "0x00000000000000000000000000000000000000c3",
+  "depositor": "0x00000000000000000000000000000000000000a1",
+  "recipient": "0x00000000000000000000000000000000000000b2",
+  "token": null,
+  "amount": "1000000000000000000",
+  "nonce": 3,
+  "encrypted_salt": {
+    "kdf": "argon2id",
+    "m_cost_kib": 65536,
+    "t_cost": 3,
+    "p_cost": 1,
+    "kdf_salt": "0x2b6f1a4af646fc1ed36d9b8a24830494",
+    "cipher": "xchacha20poly1305",
+    "nonce": "0xc7057a30ebd281e2872f9a92cfc4338a0ddabe66355ff8fe",
+    "ciphertext": "0x398614f8dca8eba6287a0a1846ed538f940358e88584fe8d75ea47bdb64b0b128a0692f200e1bf9c5cc3c8c2e05d0d0e"
+  },
+  "commitment": "0x2efd850d96a6b9da81b62bf3f1e9c244fff2d032c2c3c48391c44b63235f7f7f",
+  "created_at": 1796585719
+}

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Qward: quantum-proof security for every chain and AI agent</title>
+    <meta name="description" content="Scan any EVM, Bitcoin or Solana address for public keys already exposed on-chain, then move funds and AI agents into vaults controlled by hash-based signatures. Built on Robinhood Chain. Open source, MIT." />
+    <script>(function(){var t;try{t=localStorage.getItem("qward-theme")}catch(e){}document.documentElement.dataset.theme=t||"dark"})()</script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body class="mono">
+    <!-- ============================================================ nav -->
+    <header class="mnav">
+      <div class="wrap">
+        <a class="logo" href="#top" aria-label="Qward home"><img src="/logo.svg" alt="" /><span data-blob>Qward</span></a>
+        <nav aria-label="Main">
+          <a href="/scan/">Scanner</a>
+          <a href="#product">Product</a>
+          <a href="#range">Range</a>
+          <a href="#coverage">Coverage</a>
+          <a href="#developers">Developers</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div class="nav-right"><a class="btn sm theme-btn social-btn" href="https://x.com/qwardlabs" target="_blank" rel="noopener" aria-label="Qward on X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3zm-1.08 16.2h1.7L7.4 4.72H5.57L16.67 19.2z"/></svg></a><a class="btn sm theme-btn social-btn" href="https://github.com/qwardlabs/qward" target="_blank" rel="noopener" aria-label="Qward on GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49l-.01-1.9c-2.78.62-3.37-1.21-3.37-1.21-.46-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.4 9.4 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9l-.01 2.81c0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg></a><button type="button" class="btn sm theme-btn" data-theme-toggle aria-label="Switch theme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><a class="btn sm" href="/app/">Open app</a></div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- ============================================================ hero -->
+      <div class="row hero-row plain">
+        <section class="wrap hero">
+          <span class="tag"><b>NEW</b><span>Post-quantum vaults</span></span>
+          <h1>Quantum-Proof Security for<span>Every Chain &amp; AI Agent</span></h1>
+          <p class="sub">Find the keys you have already exposed on-chain, then move funds and AI agents into vaults that answer only to hash-based signatures.</p>
+          <div class="acts">
+            <a class="btn dark" href="/scan/">Scan your wallet</a>
+            <a class="btn" href="/app/">Open vault</a>
+          </div>
+          <form class="qscan" data-qscan>
+            <input type="text" spellcheck="false" autocomplete="off" placeholder="0x… · bc1… · Solana address" aria-label="Address to scan" data-qscan-input />
+            <button type="submit">Scan →</button>
+          </form>
+          <img class="hero-art" src="/art/ring.png" alt="" width="940" height="274" />
+        </section>
+      </div>
+      <div class="row hatch-row"><div class="wrap"></div></div>
+
+      <!-- ============================================================ chains -->
+      <div class="row">
+        <div class="wrap">
+          <p class="strip-title">Scans and protects across</p>
+          <ul class="chains" aria-label="Supported chains">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 13 3l7 4-9 15z" fill="currentColor"/></svg>Robinhood Chain</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 5 12l7 4 7-4zM5 13.5l7 8.5 7-8.5-7 4z" fill="currentColor"/></svg>Ethereum</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="currentColor" stroke-width="2"/></svg>Arbitrum</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor"/></svg>Base</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14l-3 3H2zm3 4.5h14l-3 3H5zM5 15h14l-3 3H2z" fill="currentColor"/></svg>Solana</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 7v10M13 7v10M9 8h5a2 2 0 0 1 0 4H9m0 0h5.5a2 2 0 0 1 0 4H9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Bitcoin</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ============================================================ product -->
+      <div class="row" id="product">
+        <section class="wrap">
+          <div class="sec-head">
+            <span class="tag"><i></i><span>Benefits</span></span>
+            <h2 class="h2">Find exposed keys, <span>lock funds behind</span> hashes <span>and let agents spend safely</span></h2>
+          </div>
+          <div class="cards">
+            <article class="card">
+              <span class="tag"><span>Quantum scanner</span></span>
+              <div class="art"><img src="/art/sphere.png" alt="" width="170" height="170" /></div>
+              <h3>See every key you have already exposed</h3>
+              <p>Paste any EVM, Bitcoin or Solana address. The scanner shows which public keys are on-chain and what they control.</p>
+            </article>
+            <article class="card">
+              <span class="tag"><span>Post-quantum vault</span></span>
+              <div class="art"><img src="/art/cube.png" alt="" width="190" height="175" /></div>
+              <h3>Lock funds behind hash-based keys</h3>
+              <p>A smart account that accepts only one-time Winternitz signatures. No ECDSA or Ed25519 key can move it.</p>
+            </article>
+            <article class="card">
+              <span class="tag"><span>Agent allowances</span></span>
+              <div class="art"><img src="/art/cross.png" alt="" width="176" height="175" /></div>
+              <h3>Let AI agents spend within limits</h3>
+              <p>Agents get a daily allowance instead of your key. A stolen agent key loses one day's limit, not the vault.</p>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============================================================ exposure range -->
+      <div class="row" id="range">
+        <section class="wrap">
+          <div class="sec-head">
+            <span class="tag"><i></i><span>Exposure range</span></span>
+            <h2 class="h2">From hash-locked to breakable: <span>where each of your keys sits</span></h2>
+          </div>
+          <figure class="range">
+            <svg data-range role="img" aria-label="A grid of dots that stays ordered on the left, for keys hidden behind hashes, and breaks into a loose network on the right, for public keys exposed on-chain. Scores 0 to 100, with Q-day marked around score 73."></svg>
+            <figcaption>Ordered on the left: keys behind a hash or a post-quantum signature. Broken on the right: public keys already on-chain. The scanner places each address on this range.</figcaption>
+          </figure>
+        </section>
+      </div>
+
+      <!-- ============================================================ coverage -->
+      <div class="row" id="coverage">
+        <section class="wrap levels">
+          <div class="sec-head">
+            <span class="tag"><i></i><span>Coverage</span></span>
+            <h2 class="h2">One scanner, <span>three levels of protection</span> on every chain</h2>
+          </div>
+          <div class="cards">
+            <article class="card">
+              <span class="tag"><b>L3</b><span>Protect</span></span>
+              <h3>Post-quantum vault on-chain</h3>
+              <p>The chain can verify a hash-based signature, so funds sit where no elliptic-curve key can reach them.</p>
+              <ul class="lv-list"><li>EVM chains<em>live</em></li><li>Robinhood Chain<em>live</em></li><li>Solana<em>in development</em></li></ul>
+            </article>
+            <article class="card">
+              <span class="tag"><b>L2</b><span>Mitigate</span></span>
+              <h3>Hide keys until the chain upgrades</h3>
+              <p>Bitcoin Script cannot check a post-quantum signature yet. We show which coins sit behind a public key and how to hide them.</p>
+              <ul class="lv-list"><li>Bitcoin<em>scan + plan</em></li><li>Taproot outputs<em>flagged</em></li><li>Address reuse<em>flagged</em></li></ul>
+            </article>
+            <article class="card">
+              <span class="tag"><b>L1</b><span>Monitor</span></span>
+              <h3>Scan, score and alert</h3>
+              <p>Admin keys, multisig signers, permit and ecrecover paths, upgrade authorities. Graded A to F, worst chain wins.</p>
+              <ul class="lv-list"><li>Contracts<em>admin + signers</em></li><li>Solana programs<em>upgrade key</em></li><li>Score<em>0–100</em></li></ul>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============================================================ developers -->
+      <div class="row" id="developers">
+        <section class="wrap cli">
+          <div class="sec-head">
+            <span class="tag"><i></i><span>Developers</span></span>
+            <h2 class="h2">Open source, <span>read-only by default,</span> MIT licensed</h2>
+          </div>
+          <div class="cards">
+            <article class="card">
+              <span class="tag"><span>Engine</span></span>
+              <pre>$ node engine/src/cli.ts 0xYOU
+Ethereum   EOA · score 45
+  [critical] key on-chain</pre>
+              <p>Zero-dependency scanner. Runs in the browser and in Node.</p>
+            </article>
+            <article class="card">
+              <span class="tag"><span>EVM account</span></span>
+              <pre>$ qward account new
+$ qward account sign …
+  calldata printed, key rotates</pre>
+              <p>Winternitz keys, signing and calldata from a local CLI. It never sends transactions.</p>
+            </article>
+            <article class="card">
+              <span class="tag"><span>Solana program</span></span>
+              <pre>$ cargo test --release
+cross_chain_vector ... ok
+test result: ok. 7 passed</pre>
+              <p>Same signature scheme as the EVM account, so one CLI drives both chains.</p>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============================================================ faq -->
+      <div class="row" id="faq">
+        <section class="wrap">
+          <div class="sec-head">
+            <span class="tag"><i></i><span>FAQ</span></span>
+            <h2 class="h2">Before you <span>deposit</span></h2>
+          </div>
+          <div class="faq">
+            <details open><summary>Is my wallet at risk today?</summary><p>No quantum computer can break secp256k1 or Ed25519 today. What is true today: once a public key is on-chain it stays there, and every Solana address and Taproot output is a public key. Qward is future-proofing, not an emergency.</p></details>
+            <details><summary>How does the vault resist quantum attacks?</summary><p>A Qward account accepts only one-time Winternitz signatures built on keccak256. Hash functions are expected to hold up against known quantum attacks; no system can promise more than that. Each key signs exactly one message and rotates.</p></details>
+            <details><summary>What happens if I lose my keys or records?</summary><p>The funds cannot be recovered. There is no admin and no reset. Back up the .qward folder offline, optionally password-encrypted.</p></details>
+            <details><summary>Does the scanner send my address anywhere?</summary><p>Your browser queries public RPCs and the mempool.space API directly. Nothing goes to a Qward server.</p></details>
+            <details><summary>Is the contract audited?</summary><p>Not by an external firm yet. The vault and account contracts are open source (MIT) with unit, fuzz and invariant tests; the scanner and the Solana program are newer. Start with small amounts.</p></details>
+            <details><summary>Which networks are supported?</summary><p>Scanner: Robinhood Chain, Ethereum, Arbitrum, Base, OP Mainnet, BNB Chain, Polygon, Bitcoin and Solana. Vault: Robinhood Chain, using the open-source QwardVault at <a href="https://robinhoodchain.blockscout.com/address/0xC7FcF9965eed6E36b9E3E70C33C976e381d41B37" target="_blank" rel="noopener">0xC7Fc…1B37</a>; any EVM chain with the Cancun upgrade can run its own copy. Solana vault: in development.</p></details>
+            <details><summary>What is the token?</summary><p>A separate asset from the vault. The vault works without it, and nothing on this page is financial advice.</p></details>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============================================================ cta -->
+      <div class="row">
+        <section class="wrap cta">
+          <span class="tag"><b>FREE</b><span>Read-only scan</span></span>
+          <h2 class="h2" style="margin-inline: auto">Check where your keys stand <span>today, on every chain.</span></h2>
+          <div class="acts">
+            <a class="btn dark" href="/scan/">Scan your wallet</a>
+            <a class="btn" href="#" data-buy-link aria-disabled="true">Buy $QWARD</a>
+          </div>
+          <div class="ca"><b>CA</b><code id="token-ca" data-ca-value>TBA</code><button type="button" data-copy-target="token-ca" data-ca-copy disabled><span data-label>Copy</span></button></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ============================================================ footer -->
+    <footer class="row mfoot">
+      <div class="wrap">
+        <div>
+          <a class="logo" href="#top"><img src="/logo-light.svg" alt="" /><span data-blob>Qward</span></a>
+          <p class="legal">MIT License.<br />Not affiliated with Robinhood. Not financial advice.<br />© 2026 Qward contributors</p>
+        </div>
+        <nav><h4>Product</h4><a href="/scan/">Scanner</a><a href="/app/">Vault app</a><a href="#coverage">Coverage</a><a href="#faq">FAQ</a></nav>
+        <nav><h4>Resources</h4><a href="https://github.com/qwardlabs/qward#readme" target="_blank" rel="noopener">Docs</a><a href="https://github.com/qwardlabs/qward/releases/latest" target="_blank" rel="noopener">Desktop app &amp; CLI</a><a href="https://robinhoodchain.blockscout.com/address/0xC7FcF9965eed6E36b9E3E70C33C976e381d41B37" target="_blank" rel="noopener">Vault contract</a></nav>
+        <nav><h4>Connect</h4><a href="https://x.com/qwardlabs" target="_blank" rel="noopener">X</a><a href="https://github.com/qwardlabs/qward" target="_blank" rel="noopener">GitHub</a></nav>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

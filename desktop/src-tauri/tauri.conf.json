@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Qward",
+  "version": "0.2.3",
+  "identifier": "com.qwardlabs.qward",
+  "build": {
+    "frontendDist": "../../web/dist",
+    "devUrl": "http://127.0.0.1:5173/app/"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Qward",
+        "url": "app/index.html",
+        "width": 1320,
+        "height": 860,
+        "minWidth": 980,
+        "minHeight": 640
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self' https://fonts.googleapis.com",
+        "font-src": "'self' https://fonts.gstatic.com",
+        "img-src": "'self' data:",
+        "connect-src": "'self' ipc: http://ipc.localhost https://rpc.mainnet.chain.robinhood.com wss://relay.walletconnect.org wss://relay.walletconnect.com https://rpc.walletconnect.org https://verify.walletconnect.org https://verify.walletconnect.com",
+        "frame-src": "https://verify.walletconnect.org https://verify.walletconnect.com",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'self'"
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi", "dmg", "app", "appimage", "deb"],
+    "category": "Finance",
+    "shortDescription": "Non-custodial hash-commitment vault on Robinhood Chain",
+    "longDescription": "Qward: deposits and two-step withdrawals for the hash-commitment vault on Robinhood Chain. Records and salts stay on this computer; transactions are signed in your own wallet over WalletConnect.",
+    "copyright": "MIT License, Qward Labs",
+    "macOS": {
+      "signingIdentity": "-"
+    },
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
+  }
+}

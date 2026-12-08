@@ -1,0 +1,216 @@
+/* Scanner page on top of mono.css. */
+
+.scan-hero {
+  padding-bottom: 56px;
+}
+.scan-form {
+  display: flex;
+  max-width: 620px;
+  margin: 28px auto 0;
+  border: 1px solid var(--line);
+  background: var(--page);
+}
+.scan-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 13.5px var(--mono);
+}
+.scan-form input:focus {
+  outline: none;
+}
+.scan-form .btn {
+  height: 44px;
+  border-radius: 0;
+}
+.scan-note {
+  margin-top: 12px;
+  color: var(--muted);
+  font: 400 11.5px var(--mono);
+}
+
+.scan-out .muted {
+  color: var(--muted);
+}
+.scan-out > .muted,
+.scan-out > .warn {
+  padding: 28px var(--pad);
+  font: 400 13px var(--mono);
+}
+.warn {
+  color: var(--warn);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px var(--pad);
+  border-bottom: 1px solid var(--line);
+  background: var(--dots), var(--page);
+}
+.summary > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.summary b {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.summary p {
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+  font: 400 12px var(--mono);
+}
+.grade {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--ink);
+  font: 600 30px var(--mono);
+}
+.gA .grade,
+.gB .grade {
+  background: var(--page);
+  color: var(--ink);
+}
+.gC .grade {
+  background: repeating-linear-gradient(135deg, var(--tag-line) 0 1px, var(--page) 1px 5px);
+  color: var(--ink);
+}
+.gD .grade,
+.gF .grade {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.chains-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+.ch {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px var(--pad);
+  border-bottom: 1px solid var(--line);
+}
+.ch:nth-child(odd) {
+  border-right: 1px solid var(--line);
+}
+.ch header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ch header b {
+  margin-right: 4px;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.pill {
+  padding: 3px 7px;
+  border: 1px solid var(--tag-line);
+  font: 500 10px/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pill.bad {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.pill.ok {
+  border-style: dashed;
+}
+.sc {
+  margin-left: auto;
+  font: 600 16px var(--mono);
+  font-style: normal;
+}
+.assets {
+  font: 400 12.5px var(--mono);
+}
+.assets i {
+  color: var(--muted);
+  font-style: normal;
+}
+.finds li,
+.plan li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0 8px 12px;
+  border-left: 2px solid var(--line);
+  font-size: 14px;
+}
+.finds li b,
+.plan li b {
+  font-weight: 500;
+}
+.finds li span,
+.plan li span {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.finds li.critical {
+  border-left: 4px solid var(--ink);
+}
+.finds li.high {
+  border-left: 3px solid var(--mid1);
+}
+.finds li.medium {
+  border-left-color: var(--mid2);
+}
+.finds li.good {
+  border-left-style: dashed;
+  border-left-color: var(--ink);
+}
+.plan summary {
+  cursor: pointer;
+  font: 500 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.plan ol {
+  margin-top: 8px;
+}
+.plan li {
+  border-left-color: var(--ink);
+}
+.exp {
+  color: var(--muted);
+  font: 400 11.5px var(--mono);
+}
+.exp:hover {
+  color: var(--ink);
+}
+.idle {
+  padding: 14px var(--pad);
+  font: 400 12px var(--mono);
+}
+
+@media (max-width: 820px) {
+  .chains-grid {
+    grid-template-columns: 1fr;
+  }
+  .ch:nth-child(odd) {
+    border-right: 0;
+  }
+  .summary {
+    flex-wrap: wrap;
+  }
+}
+
+/* one chain (Bitcoin, Solana): use the full width */
+.ch:only-child {
+  grid-column: 1 / -1;
+  border-right: 0;
+}

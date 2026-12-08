@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The main window may call core APIs only; the app's own two commands (save_text, open_url) are always allowed.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

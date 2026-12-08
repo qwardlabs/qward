@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Qward admin</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body class="adm">
+    <header class="bar">
+      <a class="brand" href="/"><img src="/logo-light.svg" alt="" width="24" height="24" /> Qward <span>admin</span></a>
+      <button type="button" class="pill ghost" data-logout hidden>Keluar</button>
+    </header>
+
+    <main>
+      <!-- login -->
+      <section class="card narrow" data-login hidden>
+        <h1>Masuk</h1>
+        <p class="muted">Panel ini mengatur CA dan link beli yang tampil di qwardlabs.com.</p>
+        <form data-login-form autocomplete="on">
+          <label>Sandi akses
+            <input type="password" name="password" autocomplete="current-password" required maxlength="256" />
+          </label>
+          <button class="pill solid" type="submit">Masuk</button>
+          <p class="msg" data-login-msg></p>
+        </form>
+      </section>
+
+      <div class="grid" data-panel hidden>
+        <!-- token -->
+        <section class="card">
+          <h2>Token di website</h2>
+          <p class="muted">Yang sedang tampil: <span class="mono" data-live-ca>–</span></p>
+          <p class="muted">Link beli: <span class="mono" data-live-buy>–</span></p>
+          <form data-token-form>
+            <label>CA token (launchpad)
+              <input class="mono" name="ca" placeholder="0x…" spellcheck="false" autocomplete="off" maxlength="42" />
+            </label>
+            <label>Link beli
+              <input class="mono" name="buy_url" placeholder="https://…" spellcheck="false" autocomplete="off" maxlength="300" />
+            </label>
+            <div class="row">
+              <button class="pill" type="button" data-check>Cek di chain</button>
+              <button class="pill solid" type="submit" data-save disabled>Simpan ke website</button>
+            </div>
+            <div class="info" data-check-out hidden></div>
+            <p class="msg" data-token-msg></p>
+          </form>
+          <p class="note">CA dicek dulu di chain: harus token yang diluncurkan factory launchpad, dan curve-nya harus menunjuk balik ke token itu. Website langsung memakai nilai baru tanpa build ulang.</p>
+        </section>
+
+        <!-- buyback -->
+        <section class="card">
+          <div class="head">
+            <h2>Buyback</h2>
+            <button type="button" class="pill solid" data-connect>Connect wallet</button>
+          </div>
+          <div class="wallets" data-wallets hidden></div>
+          <div class="kv" data-bb-state>
+            <div><span>Token</span><b class="mono" data-bb-token>–</b></div>
+            <div><span>Status</span><b data-bb-status>–</b></div>
+            <div><span>Wallet</span><b class="mono" data-bb-wallet>belum connect</b></div>
+            <div><span>Saldo ETH</span><b class="mono" data-bb-eth>–</b></div>
+            <div><span>Saldo token</span><b class="mono" data-bb-bal>–</b></div>
+          </div>
+          <form data-bb-form>
+            <div class="row">
+              <label class="grow">Jumlah ETH
+                <input class="mono" name="amount" inputmode="decimal" placeholder="0.01" autocomplete="off" />
+              </label>
+              <label>Slippage
+                <select name="slip">
+                  <option value="100">1%</option>
+                  <option value="300" selected>3%</option>
+                  <option value="500">5%</option>
+                </select>
+              </label>
+            </div>
+            <div class="info" data-bb-quote hidden></div>
+            <div class="row">
+              <button class="pill" type="button" data-bb-quote-btn disabled>Hitung</button>
+              <button class="pill solid" type="submit" data-bb-buy disabled>Buyback</button>
+            </div>
+            <p class="msg" data-bb-msg></p>
+          </form>
+          <p class="note">Transaksi ditandatangani di wallet kamu. Token hasil buyback masuk ke wallet yang connect. Sebelum dikirim, transaksinya disimulasikan dulu, dan batas minimum token dipasang sesuai slippage.</p>
+          <h3>Riwayat buyback wallet ini</h3>
+          <ol class="hist" data-bb-hist><li class="muted">Connect wallet untuk melihat riwayat.</li></ol>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/src/admin/admin.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,780 @@
+/* Qward "mono" design: white page, hairline grid frame, hatched bands, mono tags, halftone art.
+   Shared by the landing page and the scanner. */
+
+:root {
+  --sans: "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --ink: #0b0b0c;
+  --text: #4a4a4f;
+  --grey: #a3a3a8;
+  --muted: #77777c;
+  --line: #e2e2e4;
+  --soft: #f7f7f8;
+  --page: #ffffff;
+  --w: 100%;
+  --pad: clamp(16px, 3vw, 48px);
+  --hatch: repeating-linear-gradient(135deg, #e9e9eb 0 1px, transparent 1px 7px);
+  --dots: radial-gradient(circle, #dcdcdf 0.8px, transparent 1px) 0 0 / 12px 12px;
+  --tag-line: #c9c9cd;
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --btn-a: #ffffff;
+  --btn-b: #f1f1f2;
+  --pri-a: #2a2a2d;
+  --pri-b: #050505;
+  --pri-fg: #ffffff;
+  --pri-line: #000000;
+  --on-ink: #ffffff;
+  --art-filter: none;
+  --mid1: #555555;
+  --mid2: #999999;
+  --warn: #b42318;
+  --pattern: url("/art/pattern-light.png");
+}
+
+/* Dark theme (default). Halftone art is black-on-transparent, so it is inverted to white. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f2f2f3;
+  --text: #b9b9bf;
+  --grey: #5f5f66;
+  --muted: #8c8c93;
+  --line: #232326;
+  --soft: #131315;
+  --page: #0b0b0c;
+  --hatch: repeating-linear-gradient(135deg, #1d1d20 0 1px, transparent 1px 7px);
+  --dots: radial-gradient(circle, #26262a 0.8px, transparent 1px) 0 0 / 12px 12px;
+  --tag-line: #3a3a3f;
+  --nav-bg: rgba(11, 11, 12, 0.86);
+  --btn-a: #1a1a1d;
+  --btn-b: #111113;
+  --pri-a: #ffffff;
+  --pri-b: #d8d8db;
+  --pri-fg: #0b0b0c;
+  --pri-line: #ffffff;
+  --on-ink: #0b0b0c;
+  --art-filter: invert(1);
+  --mid1: #b0b0b6;
+  --mid2: #66666c;
+  --warn: #ff8a7a;
+  --pattern: url("/art/pattern-dark.png");
+}
+[data-theme="dark"] .mfoot {
+  border-top: 1px solid var(--line);
+}
+.hero-art,
+.card .art img,
+.mnav .logo img {
+  filter: var(--art-filter);
+}
+
+/* theme toggle */
+.mnav .btn.theme-btn {
+  width: 34px;
+  padding: 0;
+}
+.btn.theme-btn svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.theme-btn .moon,
+[data-theme="dark"] .theme-btn .sun {
+  display: none;
+}
+[data-theme="dark"] .theme-btn .moon {
+  display: block;
+}
+.nav-right {
+  display: flex;
+  gap: 8px;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+body.mono {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 15px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+.mono a {
+  color: inherit;
+  text-decoration: none;
+}
+.mono h1,
+.mono h2,
+.mono h3,
+.mono p {
+  margin: 0;
+}
+.mono ul,
+.mono ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mono :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ grid frame */
+.row {
+  position: relative;
+  border-top: 1px solid var(--line);
+}
+.wrap {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  background: var(--page);
+}
+/* small squares where the frame meets a horizontal rule */
+.row > .wrap::before,
+.row > .wrap::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--tag-line);
+  background: var(--page);
+  z-index: 2;
+}
+.row > .wrap::before {
+  left: -4px;
+}
+.row > .wrap::after {
+  right: -4px;
+}
+.row > .wrap::before,
+.row > .wrap::after,
+.row.plain > .wrap::before,
+.row.plain > .wrap::after {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ nav */
+.mnav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--nav-bg);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.mnav .wrap {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 58px;
+  padding: 0 var(--pad);
+  border: 0;
+  background: transparent;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 19px;
+  letter-spacing: -0.03em;
+}
+.logo img {
+  width: 32px;
+  height: 32px;
+}
+/* blob-halftone wordmark (see blobtext.ts) */
+.logo [data-blob] {
+  display: inline-flex;
+}
+.blob-word {
+  display: block;
+  height: 30px;
+  width: auto;
+  overflow: visible;
+}
+.mfoot .blob-word {
+  height: 44px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.mnav nav {
+  display: flex;
+  gap: 22px;
+  margin: 0 auto;
+  font-size: 14px;
+}
+.mnav nav a:hover {
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ buttons, tags */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: linear-gradient(var(--btn-a), var(--btn-b));
+  color: var(--ink);
+  font: 500 14.5px var(--sans);
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+  transition: transform 0.15s ease;
+}
+.btn:hover {
+  transform: translateY(-1px);
+}
+.btn.dark {
+  border-color: var(--pri-line);
+  background: linear-gradient(var(--pri-a), var(--pri-b));
+  color: var(--pri-fg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.btn.sm {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 13.5px;
+}
+.btn[aria-disabled="true"],
+.btn:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--tag-line);
+  background: var(--page);
+  font: 500 10.5px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tag > span {
+  padding: 5px 8px;
+}
+.tag > b {
+  padding: 5px 7px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: 600;
+}
+.tag > i {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  border-right: 1px solid var(--tag-line);
+}
+.tag > i::before {
+  content: "";
+  width: 8px;
+  height: 6px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--page), 0 0 0 2.5px var(--ink);
+}
+
+/* ------------------------------------------------------------------ hero */
+.hero-row {
+  border-top: 0;
+  background: var(--hatch);
+}
+.hero {
+  position: relative;
+  padding: 76px 24px 0;
+  background: var(--dots), var(--page);
+  text-align: center;
+  overflow: hidden;
+}
+.hero h1,
+.h2 {
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+.hero h1 {
+  margin-top: 20px;
+  font-size: clamp(38px, 6vw, 62px);
+  line-height: 0.98;
+}
+.hero h1 span,
+.h2 span {
+  color: var(--grey);
+}
+.hero h1 span {
+  display: block;
+}
+.hero .sub {
+  max-width: 520px;
+  margin: 20px auto 0;
+  color: var(--text);
+  font-size: 16px;
+}
+.hero .acts {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+.qscan {
+  display: flex;
+  max-width: 440px;
+  margin: 18px auto 0;
+  border: 1px solid var(--line);
+  background: var(--page);
+}
+.qscan input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 12.5px var(--mono);
+}
+.qscan input:focus {
+  outline: none;
+}
+.qscan button {
+  padding: 0 12px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: var(--soft);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.hero-art,
+.hero-dots {
+  display: block;
+  width: 100%;
+  max-width: 1280px;
+  height: auto;
+  margin: 8px auto 0;
+  user-select: none;
+  pointer-events: none;
+}
+
+.hatch-row {
+  height: 30px;
+}
+.hatch-row .wrap {
+  height: 100%;
+  background: var(--hatch);
+}
+
+/* ------------------------------------------------------------------ chain strip */
+.strip-title {
+  padding: 18px;
+  font-size: 15px;
+  text-align: center;
+}
+.chains {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  align-items: center;
+  gap: 18px 28px;
+  padding: 26px 24px;
+  border-top: 1px solid var(--line);
+}
+.chains li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.chains li:nth-child(2n) {
+  font-weight: 500;
+}
+.chains li:nth-child(3n) {
+  font-family: var(--mono);
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.chains svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ------------------------------------------------------------------ sections */
+.sec-head {
+  padding: 72px var(--pad) 30px;
+}
+.h2 {
+  max-width: 520px;
+  margin-top: 16px;
+  font-size: clamp(26px, 3.4vw, 32px);
+  line-height: 1.12;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line);
+}
+.card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 22px var(--pad) 26px;
+}
+.card + .card {
+  border-left: 1px solid var(--line);
+}
+.card .art {
+  display: grid;
+  place-items: center;
+  height: 230px;
+}
+.card .art img {
+  width: 176px;
+  height: auto;
+  animation: art-spin 40s linear infinite;
+}
+/* slow continuous spin; the middle one turns the other way */
+.card:nth-child(2) .art img {
+  animation-direction: reverse;
+  animation-duration: 48s;
+}
+.card:nth-child(3) .art img {
+  animation-duration: 36s;
+}
+.card:hover .art img {
+  animation-play-state: paused;
+}
+@keyframes art-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card .art img {
+    animation: none;
+  }
+}
+.card h3 {
+  margin-top: 18px;
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.card p {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.card .tag {
+  align-self: flex-start;
+}
+
+.levels .card h3 {
+  margin-top: 14px;
+}
+.lv-list {
+  margin-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+.lv-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--line);
+  font: 400 12.5px var(--mono);
+}
+.lv-list li em {
+  color: var(--muted);
+  font-style: normal;
+}
+
+.cli pre {
+  margin: 14px 0 0;
+  padding: 14px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  font: 400 12px/1.6 var(--mono);
+}
+
+/* ------------------------------------------------------------------ exposure range */
+.range {
+  margin: 0;
+  padding: 8px var(--pad) 36px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+}
+.range svg {
+  display: block;
+  cursor: crosshair;
+  touch-action: pan-y;
+  width: 100%;
+  max-width: 1400px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+.range text {
+  fill: currentColor;
+  font-family: var(--sans);
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+.range .lab {
+  font-size: 15px;
+}
+.range .dim {
+  fill: var(--muted);
+}
+.range .tick {
+  font-size: 16px;
+}
+.range .tiny {
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.1em;
+}
+.range .big {
+  font-size: 34px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+}
+.range .ln {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+.range .dash {
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  opacity: 0.8;
+}
+.range .ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+.range .dot {
+  fill: currentColor;
+}
+.range .dot.hollow {
+  fill: var(--page);
+  stroke: currentColor;
+  stroke-width: 1.1;
+}
+.range .link {
+  stroke: currentColor;
+  stroke-width: 0.7;
+  opacity: 0.7;
+}
+.range figcaption {
+  max-width: 620px;
+  margin: 8px auto 0;
+  color: var(--muted);
+  font: 400 12px/1.6 var(--mono);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ faq */
+.faq {
+  border-top: 1px solid var(--line);
+}
+.faq details {
+  border-bottom: 1px solid var(--line);
+}
+.faq details:last-child {
+  border-bottom: 0;
+}
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px var(--pad);
+  font-size: 16.5px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  list-style: none;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary::after {
+  content: "+";
+  font: 400 18px var(--mono);
+}
+.faq details[open] summary::after {
+  content: "−";
+}
+.faq details p {
+  max-width: 720px;
+  padding: 0 var(--pad) 20px;
+  color: var(--text);
+}
+.faq details a {
+  text-decoration: underline;
+}
+
+/* ------------------------------------------------------------------ cta */
+.cta {
+  padding: 84px 24px;
+  background: var(--dots), var(--page);
+  text-align: center;
+}
+.cta .h2 {
+  max-width: none;
+}
+.cta .acts {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+.ca {
+  display: inline-flex;
+  margin-top: 22px;
+  border: 1px solid var(--line);
+  background: var(--page);
+  font: 400 12px var(--mono);
+}
+.ca > * {
+  padding: 7px 10px;
+}
+.ca b {
+  border-right: 1px solid var(--line);
+  background: var(--soft);
+  font-weight: 500;
+}
+.ca button {
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: var(--page);
+  font: inherit;
+  cursor: pointer;
+}
+.ca button:disabled {
+  color: var(--grey);
+  cursor: default;
+}
+
+/* ------------------------------------------------------------------ footer */
+/* Dark closing section: links on top, dithered landscape (public/art/footer.png, 1085x309) along the bottom. */
+.mfoot {
+  position: relative;
+  border-top: 0;
+  background: #0b0b0c url("/art/footer.png") no-repeat center bottom / 100% auto;
+  image-rendering: pixelated;
+  color: #f6f6f7;
+}
+/* interactive pixel version of the landscape (footerpixels.ts) replaces the CSS background once it loads */
+.mfoot.has-pixels {
+  background-image: none;
+}
+.mfoot .foot-pixels {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1085 / 309;
+  image-rendering: pixelated;
+  z-index: 2; /* above the footer grid padding, so it gets the pointer */
+}
+.mfoot .wrap {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, 1fr);
+  gap: 24px;
+  padding: 56px var(--pad) calc(28.5vw + 24px);
+  background: transparent;
+  image-rendering: auto;
+}
+.mfoot .logo {
+  color: #fff;
+}
+.mfoot h4 {
+  margin: 0 0 12px;
+  color: #fff;
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mfoot nav a {
+  display: block;
+  padding: 4px 0;
+  color: #a3a3a8;
+  font-size: 14px;
+}
+.mfoot nav a:hover {
+  color: #fff;
+}
+.mfoot .legal {
+  max-width: 340px;
+  margin-top: 16px;
+  color: #a3a3a8;
+  font-size: 13px;
+}
+.mfoot .legal a {
+  color: #fff;
+  text-decoration: underline;
+}
+
+@media (max-width: 820px) {
+  .mnav nav {
+    display: none;
+  }
+  .mnav .wrap {
+    justify-content: space-between;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .card + .card {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .mfoot .wrap {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hero .acts,
+  .cta .acts {
+    flex-wrap: wrap;
+  }
+}
+
+/* faint floral + dot-matrix pattern behind every section below the hero. The tile is pre-tinted per theme at
+   ~6–7% opacity and mirrored so it repeats without seams; fixed, so it runs on unbroken across sections. */
+main > .row:not(.hero-row):not(.hatch-row) > .wrap {
+  background: var(--pattern) center top / 720px auto repeat fixed, var(--page);
+}
+@media (max-width: 700px) {
+  main > .row:not(.hero-row):not(.hatch-row) > .wrap {
+    background-attachment: scroll;
+    background-size: 480px auto, auto;
+  }
+}
+
+/* X and GitHub in the top bar: filled icons, hidden on small phones to keep the bar on one line */
+.btn.social-btn svg { fill: currentColor; stroke: none; }
+@media (max-width: 520px) { .mnav .social-btn { display: none; } }

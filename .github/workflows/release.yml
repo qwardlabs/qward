@@ -1,0 +1,177 @@
+name: Release
+
+# Builds the qward CLI for Linux, macOS and Windows when a version tag (v*) is pushed,
+# and publishes the binaries with a SHA256SUMS file so downloads can be verified offline:
+#   sha256sum -c SHA256SUMS --ignore-missing
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            bin: qward
+            name: qward-linux-x86_64
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            bin: qward
+            name: qward-macos-arm64
+          - os: macos-latest # Apple silicon runner; Intel binary is cross-compiled
+            target: x86_64-apple-darwin
+            bin: qward
+            name: qward-macos-x86_64
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bin: qward.exe
+            name: qward-windows-x86_64.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Test
+        working-directory: cli
+        run: cargo test --release
+      - name: Build
+        working-directory: cli
+        run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Stage
+        shell: bash
+        run: |
+          mkdir -p out
+          cp "cli/target/${{ matrix.target }}/release/${{ matrix.bin }}" "out/${{ matrix.name }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: out/${{ matrix.name }}
+
+  desktop:
+    # The web app in a native window (Tauri). VITE_WC_PROJECT_ID is a public WalletConnect Cloud id,
+    # set as a repository variable (Settings > Secrets and variables > Actions > Variables).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bundles: nsis,msi
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            bundles: dmg
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            bundles: dmg
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bundles: appimage,deb
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: System libraries for the webview
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Build the web app
+        working-directory: web
+        env:
+          VITE_WC_PROJECT_ID: ${{ vars.WC_PROJECT_ID }}
+        run: |
+          test -n "$VITE_WC_PROJECT_ID" || echo "::warning::repository variable WC_PROJECT_ID is not set; the phone (WalletConnect) option stays hidden"
+          npm ci && npm run build
+          # The desktop app is the dashboard only: leave the landing page and the admin page out of the bundle.
+          rm -r dist/index.html dist/admin
+        shell: bash
+      - name: Test the shell
+        working-directory: desktop/src-tauri
+        run: cargo test --release
+      - name: Build the desktop app
+        working-directory: desktop
+        run: node ../web/node_modules/@tauri-apps/cli/tauri.js build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+      - name: Check the macOS bundle signature
+        # The app is ad-hoc signed (signingIdentity "-" in tauri.conf.json). A bundle that is only
+        # linker-signed has no sealed resources, and macOS reports a downloaded copy as "damaged".
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dmg=$(find "desktop/src-tauri/target/${{ matrix.target }}/release/bundle/dmg" -name '*.dmg' | head -1)
+          mnt=$(mktemp -d)
+          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg"
+          trap 'hdiutil detach "$mnt" || true' EXIT
+          codesign --verify --deep --strict --verbose=2 "$mnt/Qward.app"
+          info=$(codesign -dvvv "$mnt/Qward.app" 2>&1)
+          echo "$info"
+          if echo "$info" | grep -q 'Sealed Resources=none'; then echo "bundle resources are not sealed"; exit 1; fi
+          if echo "$info" | grep -q 'Info.plist=not bound'; then echo "Info.plist is not bound"; exit 1; fi
+      - name: Stage
+        shell: bash
+        run: |
+          mkdir -p out
+          B="desktop/src-tauri/target/${{ matrix.target }}/release/bundle"
+          # Stable file names (no version), so https://github.com/<repo>/releases/latest/download/<name>
+          # always points at the newest installer; the website's download buttons rely on these names.
+          T="${{ matrix.target }}"
+          find "$B" -maxdepth 2 -type f \( -name '*.exe' -o -name '*.msi' -o -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' \) |
+          while read -r f; do
+            case "$T-${f##*.}" in
+              x86_64-pc-windows-msvc-exe)        n=Qward-windows-x64-setup.exe ;;
+              x86_64-pc-windows-msvc-msi)        n=Qward-windows-x64.msi ;;
+              aarch64-apple-darwin-dmg)          n=Qward-macos-apple-silicon.dmg ;;
+              x86_64-apple-darwin-dmg)           n=Qward-macos-intel.dmg ;;
+              x86_64-unknown-linux-gnu-AppImage) n=Qward-linux-x86_64.AppImage ;;
+              x86_64-unknown-linux-gnu-deb)      n=Qward-linux-amd64.deb ;;
+              *) echo "unexpected installer: $f"; exit 1 ;;
+            esac
+            cp "$f" "out/$n"
+          done
+          test -n "$(ls out)" || { echo "no installer was produced"; exit 1; }
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.target }}
+          path: out/*
+
+  publish:
+    needs: [build, desktop]
+    # Publish even if one desktop build fails or is stuck (e.g. macOS arm64 runner capacity); the CLI builds must all pass.
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write # build provenance: signed by GitHub, verifiable with gh attestation verify
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - name: Build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "dist/*"
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "${GITHUB_REF_NAME}" \
+            --notes "Qward desktop app (Windows installer .exe/.msi, macOS .dmg, Linux .AppImage/.deb) and the qward CLI, built by GitHub Actions from this tag. The desktop app is not code-signed. Verify before use: sha256sum -c SHA256SUMS --ignore-missing, and gh attestation verify <file> --repo ${GITHUB_REPOSITORY}. Not externally audited. On Apple Silicon without the arm64 .dmg, the x86_64 .dmg runs under Rosetta."

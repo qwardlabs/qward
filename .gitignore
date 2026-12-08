@@ -1,0 +1,25 @@
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+
+# Rust
+cli/target/
+
+# Local secrets: salt records never belong in git
+.qward/
+**/.qward/
+.env
+
+# Web
+web/node_modules/
+web/dist/
+
+# Desktop (Tauri)
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+
+/engine/node_modules/
+
+# Rust build output anywhere
+**/target/

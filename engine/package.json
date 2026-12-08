@@ -1,0 +1,14 @@
+{
+  "name": "@qwardlabs/engine",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Multi-chain quantum exposure scanner (EVM, Bitcoin, Solana). Zero dependencies.",
+  "main": "src/index.ts",
+  "bin": { "qward-scan": "src/cli.ts" },
+  "scripts": {
+    "scan": "node src/cli.ts",
+    "test": "node --test test/*.test.ts"
+  },
+  "engines": { "node": ">=22.6" }
+}

@@ -1,0 +1,26 @@
+# /etc/systemd/system/qward-admin.service
+[Unit]
+Description=Qward admin API (token CA and buy link)
+After=network-online.target
+
+[Service]
+User=qward-admin
+Group=qward-admin
+ExecStart=/usr/bin/node /opt/qward-admin/server.mjs
+Environment=PORT=8797
+Environment=QWARD_ADMIN_SECRET=/etc/qward-admin/secret.json
+Environment=QWARD_ADMIN_DATA=/var/lib/qward-admin
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadWritePaths=/var/lib/qward-admin
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target
