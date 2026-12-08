@@ -20,7 +20,8 @@ const RPC = process.env.QWARD_RPC || "https://rpc.mainnet.chain.robinhood.com";
 const DATA = process.env.QWARD_ADMIN_DATA || "/var/lib/qward-admin";
 const SECRET_FILE = process.env.QWARD_ADMIN_SECRET || "/etc/qward-admin/secret.json";
 const INSECURE_COOKIE = process.env.QWARD_INSECURE_COOKIE === "1"; // tests on http://127.0.0.1 only
-export const LAUNCHPAD_FACTORY = "0x7ed598bcef8bd9edd8c97a195c6d13f40801ec7e";
+export const LAUNCHPAD_FACTORY = "0x7ed598bcef8bd9edd8c97a195c6d13f40801ec7e"; // launchpad V2 factory
+const SEL_GET_LAUNCHED = "0x3cf28b5a"; // getLaunchedToken(address)
 
 const SESSION_MS = 2 * 60 * 60 * 1000;
 const IP_FAILS = 5, IP_WINDOW_MS = 15 * 60 * 1000;
@@ -78,17 +79,33 @@ function str(hex) {
   return b.subarray(64, 64 + Math.min(len, 64)).toString("utf8").replace(/[^\x20-\x7e]/g, "");
 }
 
-/** Accepts only a token launched by the launchpad factory whose curve points back at it. */
+// getLaunchedToken(address) on the launchpad factory (V2): token, curve, deployer, creatorFeeRecipient, pairToken,
+// graduationThreshold, poolFee, tickSpacing, creatorTaxBps, buybackEnabled, phase, sweptQuote, sweptTokens, sweptAt, exists
+const word = (hex, i) => "0x" + hex.slice(2 + i * 64, 2 + (i + 1) * 64);
+export const PHASES = ["bonding curve", "swept", "graduated (Uniswap v4)", "rescued"];
+
+/** Accepts only a token the launchpad factory itself launched, and reads its launch record. */
 export async function checkToken(ca) {
   const t = ca.toLowerCase();
-  const factory = addr(await call(t, "0x536dac9b").catch(() => null)); // launchFactory()
-  if (factory !== LAUNCHPAD_FACTORY) throw new Error("This address is not a token launched by the launchpad.");
-  const curve = addr(await call(t, "0x7165485d")); // curve()
+  const rec = await call(LAUNCHPAD_FACTORY, SEL_GET_LAUNCHED + t.slice(2).padStart(64, "0")).catch(() => null);
+  if (!rec || rec.length < 2 + 15 * 64 || BigInt(word(rec, 14)) === 0n) throw new Error("This address is not a token launched by the launchpad.");
+  if (addr(word(rec, 0)) !== t) throw new Error("The launchpad record does not match this token.");
+  const curve = addr(word(rec, 1));
   const back = addr(await call(curve, "0xfc0c546a")); // curve.token()
-  const cf = addr(await call(curve, "0xc45a0155")); // curve.factory()
-  if (back !== t || cf !== LAUNCHPAD_FACTORY) throw new Error("The token's curve does not point back at it.");
-  const [name, symbol, grad] = await Promise.all([call(t, "0x06fdde03"), call(t, "0x95d89b41"), call(curve, "0xe7c2b772")]);
-  return { ca: t, curve, name: str(name), symbol: str(symbol), graduated: BigInt(grad) !== 0n };
+  if (back !== t) throw new Error("The token's curve does not point back at it.");
+  const [name, symbol] = await Promise.all([call(t, "0x06fdde03"), call(t, "0x95d89b41")]);
+  const phase = Number(BigInt(word(rec, 10)));
+  return {
+    ca: t,
+    curve,
+    name: str(name),
+    symbol: str(symbol),
+    graduated: phase >= 2,
+    phase: PHASES[phase] ?? String(phase),
+    pair: addr(word(rec, 4)),
+    creator: addr(word(rec, 3)),
+    buyback: BigInt(word(rec, 9)) !== 0n,
+  };
 }
 
 function validBuyUrl(u) {

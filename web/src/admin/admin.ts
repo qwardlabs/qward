@@ -1,6 +1,6 @@
-// Admin page: password login (server-side, deploy/admin/server.mjs), token CA + buy link, buyback on the launchpad curve.
+// Admin page: password login (server-side, deploy/admin/server.mjs), token CA + buy link, buyback on the launchpad V2 (automatic, on-chain) and manual buys on the bonding curve.
 import "./admin.css";
-import { type Address, type EIP1193Provider, type Hex, type WalletClient, createWalletClient, custom, formatEther, formatUnits, getAddress, isAddress, parseAbi, parseAbiItem, parseEther } from "viem";
+import { encodeAbiParameters, keccak256, type Address, type EIP1193Provider, type Hex, type WalletClient, createWalletClient, custom, formatEther, formatUnits, getAddress, isAddress, parseAbi, parseAbiItem, parseEther } from "viem";
 import { explain, publicClient, robinhood, txUrl } from "../app/chain";
 import { WC_PROJECT_ID, connectWalletConnect, qrDataUrl } from "../app/walletconnect";
 
@@ -50,6 +50,7 @@ async function loadLive() {
   (f.elements.namedItem("ca") as HTMLInputElement).value ||= live.ca ?? "";
   (f.elements.namedItem("buy_url") as HTMLInputElement).value ||= live.buy_url ?? "";
   void loadCurve();
+  void loadV2();
 }
 
 async function enterPanel() {
@@ -234,7 +235,14 @@ $("[data-connect]").addEventListener("click", () => {
   show(box, true);
 });
 
-// ---------------------------------------------------------------- buyback
+// ---------------------------------------------------------------- buyback (manual, bonding curve)
+const syncV2Safe = () => {
+  try {
+    syncV2();
+  } catch {
+    /* V2 card not loaded yet */
+  }
+};
 const CURVE_ABI = parseAbi([
   "function buy(uint256 quoteIn, uint256 minTokensOut, address recipient) payable returns (uint256)",
   "function graduated() view returns (bool)",
@@ -247,6 +255,7 @@ const CURVE_BUY = parseAbiItem("event CurveBuy(address indexed buyer, address in
 let curve: Address | null = null;
 let token: Address | null = null;
 let graduated = false;
+let nativePair = true;
 let quote: { amount: bigint; out: bigint; min: bigint } | null = null;
 const bbForm = $<HTMLFormElement>("[data-bb-form]");
 const bbField = (n: string) => bbForm.elements.namedItem(n) as HTMLInputElement;
@@ -261,19 +270,22 @@ async function loadCurve() {
     return syncButtons();
   }
   graduated = await publicClient.readContract({ address: curve, abi: CURVE_ABI, functionName: "graduated" });
-  $("[data-bb-status]").textContent = graduated ? "graduated: buyback lewat launchpad" : "bonding curve";
+  nativePair = await publicClient.readContract({ address: curve, abi: parseAbi(["function isNativeQuote() view returns (bool)"]), functionName: "isNativeQuote" }).catch(() => true);
+  $("[data-bb-status]").textContent = graduated ? "graduated: buyback otomatis lewat pool" : "bonding curve";
   syncButtons();
   await refresh();
 }
 
 function syncButtons() {
-  const ready = Boolean(curve && W.account && !graduated);
+  const ready = Boolean(curve && W.account && !graduated && nativePair);
+  if (!nativePair) msg("[data-bb-msg]", "Token ini dipasangkan dengan token lain, bukan ETH. Buyback manual dengan ETH tidak tersedia.");
   $<HTMLButtonElement>("[data-bb-quote-btn]").disabled = !ready;
   $<HTMLButtonElement>("[data-bb-buy]").disabled = !(ready && quote);
   if (graduated && live.buy_url) msg("[data-bb-msg]", `Token sudah graduated ke Uniswap v4. Buyback lewat ${live.buy_url}`);
 }
 
 async function refresh() {
+  syncV2Safe();
   if (!W.account) return syncButtons();
   $("[data-bb-wallet]").textContent = short(W.account);
   const eth = await publicClient.getBalance({ address: W.account });
@@ -381,6 +393,136 @@ async function history() {
     list.replaceChildren(Object.assign(document.createElement("li"), { className: "muted", textContent: `Riwayat belum bisa dibaca: ${explain(e)}` }));
   }
 }
+
+
+// ---------------------------------------------------------------- buyback V2 (automatic, on-chain)
+const FACTORY: Address = "0x7ed598bcef8bd9edd8c97a195c6d13f40801ec7e";
+const FACTORY_ABI = parseAbi([
+  "function getLaunchedToken(address) view returns ((address token,address curve,address deployer,address creatorFeeRecipient,address pairToken,uint256 graduationThreshold,uint24 poolFee,int24 tickSpacing,uint16 creatorTaxBps,bool buybackEnabled,uint8 phase,uint256 sweptQuote,uint256 sweptTokens,uint256 sweptAt,bool exists))",
+  "function getLaunchFeePolicy(address) view returns ((address protocolFeeRecipient,uint16 protocolFeeShareBps,uint16 buybackBurnBps,uint16 hookFeeBps,uint16 maxInternalPriceImpactBps))",
+  "function setBuybackEnabled(address token, bool enabled)",
+  "function buybackVault() view returns (address)",
+  "function memeHook() view returns (address)",
+]);
+const V2_CURVE_ABI = parseAbi(["function buybackQuoteBalance() view returns (uint256)", "function realQuoteReserve() view returns (uint256)"]);
+const HOOK_ABI = parseAbi(["function pendingBuyback(bytes32, address) view returns (uint256)"]);
+const VAULT_ABI = parseAbi([
+  "function totalLocked(address) view returns (uint256)",
+  "function vestedAmount(address) view returns (uint256)",
+  "function releasable(address) view returns (uint256)",
+  "function totalReleased(address) view returns (uint256)",
+  "function release(address token) returns (uint256)",
+]);
+const PHASE = ["bonding curve", "swept", "graduated (Uniswap v4)", "rescued"];
+const ZERO: Address = "0x0000000000000000000000000000000000000000";
+type Launch = { curve: Address; creatorFeeRecipient: Address; pairToken: Address; graduationThreshold: bigint; poolFee: number; tickSpacing: number; creatorTaxBps: number; buybackEnabled: boolean; phase: number; exists: boolean };
+let v2: Launch | null = null;
+let v2Vault: Address | null = null;
+let v2Releasable = 0n;
+const fmtQ = (v: bigint, pair: Address) => (pair === ZERO ? `${Number(formatEther(v)).toFixed(5)} ETH` : `${Number(formatUnits(v, 18)).toFixed(4)} (pair ${short(pair)})`);
+const set = (sel: string, text: string) => ($(sel).textContent = text);
+
+function poolId(tok: Address, l: Launch): Hex {
+  const [c0, c1] = BigInt(tok) < BigInt(l.pairToken) ? [tok, l.pairToken] : [l.pairToken, tok];
+  return keccak256(encodeAbiParameters([{ type: "address" }, { type: "address" }, { type: "uint24" }, { type: "int24" }, { type: "address" }], [c0, c1, l.poolFee, l.tickSpacing, v2Hook!]));
+}
+let v2Hook: Address | null = null;
+
+async function loadV2() {
+  const tok = live.ca && isAddress(live.ca) ? getAddress(live.ca) : null;
+  v2 = null;
+  if (!tok) {
+    set("[data-v2-phase]", "isi CA dulu");
+    return syncV2();
+  }
+  try {
+    const [rec, pol, vault, hook] = await Promise.all([
+      publicClient.readContract({ address: FACTORY, abi: FACTORY_ABI, functionName: "getLaunchedToken", args: [tok] }),
+      publicClient.readContract({ address: FACTORY, abi: FACTORY_ABI, functionName: "getLaunchFeePolicy", args: [tok] }),
+      publicClient.readContract({ address: FACTORY, abi: FACTORY_ABI, functionName: "buybackVault" }),
+      publicClient.readContract({ address: FACTORY, abi: FACTORY_ABI, functionName: "memeHook" }),
+    ]);
+    if (!rec.exists) throw new Error("CA ini bukan token launchpad V2.");
+    v2 = rec as unknown as Launch;
+    v2Vault = vault;
+    v2Hook = hook;
+    set("[data-v2-phase]", PHASE[v2.phase] ?? String(v2.phase));
+    set("[data-v2-on]", v2.buybackEnabled ? "aktif" : "mati");
+    set("[data-v2-creator]", short(v2.creatorFeeRecipient));
+    set("[data-v2-tax]", `${(v2.creatorTaxBps / 100).toFixed(2)}%`);
+    set("[data-v2-bps]", `${(pol.buybackBurnBps / 100).toFixed(2)}%`);
+    if (v2.phase === 0) {
+      const [pend, real] = await Promise.all([
+        publicClient.readContract({ address: v2.curve, abi: V2_CURVE_ABI, functionName: "buybackQuoteBalance" }),
+        publicClient.readContract({ address: v2.curve, abi: V2_CURVE_ABI, functionName: "realQuoteReserve" }),
+      ]);
+      set("[data-v2-pending]", fmtQ(pend, v2.pairToken));
+      const pct = v2.graduationThreshold > 0n ? Number((real * 10_000n) / v2.graduationThreshold) / 100 : 0;
+      set("[data-v2-grad]", `${Math.min(pct, 100).toFixed(2)}% (${fmtQ(real, v2.pairToken)} / ${fmtQ(v2.graduationThreshold, v2.pairToken)})`);
+    } else {
+      const pend = await publicClient.readContract({ address: hook, abi: HOOK_ABI, functionName: "pendingBuyback", args: [poolId(tok, v2), v2.pairToken] }).catch(() => null);
+      set("[data-v2-pending]", pend === null ? "–" : fmtQ(pend, v2.pairToken));
+      set("[data-v2-grad]", "selesai");
+    }
+    const [locked, vested, rel, released] = await Promise.all(
+      (["totalLocked", "vestedAmount", "releasable", "totalReleased"] as const).map((fn) => publicClient.readContract({ address: vault, abi: VAULT_ABI, functionName: fn, args: [tok] })),
+    );
+    v2Releasable = rel;
+    const sym = live.symbol ?? "";
+    set("[data-v2-locked]", `${fmtTok(locked)} ${sym}`);
+    set("[data-v2-vested]", `${fmtTok(vested)} ${sym}`);
+    set("[data-v2-releasable]", `${fmtTok(rel)} ${sym}`);
+    set("[data-v2-released]", `${fmtTok(released)} ${sym}`);
+    msg("[data-v2-msg]", "");
+  } catch (e) {
+    msg("[data-v2-msg]", explain(e), "err");
+  }
+  syncV2();
+}
+
+function syncV2() {
+  const isCreator = Boolean(v2 && W.account && v2.creatorFeeRecipient.toLowerCase() === W.account.toLowerCase());
+  const t = $<HTMLButtonElement>("[data-v2-toggle]");
+  t.textContent = v2?.buybackEnabled ? "Matikan buyback" : "Nyalakan buyback";
+  t.disabled = !isCreator || !v2 || v2.phase === 1 || v2.phase === 3;
+  $<HTMLButtonElement>("[data-v2-release]").disabled = !isCreator || v2Releasable === 0n;
+  if (v2 && W.account && !isCreator) msg("[data-v2-msg]", `Wallet ini bukan penerima fee creator (${short(v2.creatorFeeRecipient)}). Status tetap bisa dilihat, tapi tombolnya hanya aktif untuk wallet itu.`);
+}
+
+async function sendV2(label: string, req: Parameters<typeof publicClient.simulateContract>[0]) {
+  if (!W.account || !W.client) throw new Error("Connect wallet dulu.");
+  msg("[data-v2-msg]", "Simulasi…");
+  const { request } = await publicClient.simulateContract({ ...req, account: W.account } as never);
+  msg("[data-v2-msg]", "Setujui transaksi di wallet…");
+  const hash = (await W.client.writeContract({ ...(request as object), account: W.account, chain: robinhood } as never)) as Hex;
+  msg("[data-v2-msg]", "Menunggu konfirmasi…");
+  const r = await publicClient.waitForTransactionReceipt({ hash, timeout: 180_000 });
+  if (r.status !== "success") throw new Error(`Transaksi gagal: ${hash}`);
+  const el = $("[data-v2-msg]");
+  el.className = "msg ok";
+  el.replaceChildren(`${label} berhasil. `, Object.assign(document.createElement("a"), { href: txUrl(hash), target: "_blank", rel: "noopener", textContent: "Lihat transaksi" }));
+}
+
+$("[data-v2-reload]").addEventListener("click", () => void loadV2());
+$("[data-v2-toggle]").addEventListener("click", async () => {
+  if (!v2 || !live.ca) return;
+  const on = !v2.buybackEnabled;
+  try {
+    await sendV2(on ? "Buyback dinyalakan" : "Buyback dimatikan", { address: FACTORY, abi: FACTORY_ABI, functionName: "setBuybackEnabled", args: [getAddress(live.ca), on] } as never);
+    await loadV2();
+  } catch (e) {
+    msg("[data-v2-msg]", explain(e), "err");
+  }
+});
+$("[data-v2-release]").addEventListener("click", async () => {
+  if (!v2Vault || !live.ca) return;
+  try {
+    await sendV2("Klaim vesting", { address: v2Vault, abi: VAULT_ABI, functionName: "release", args: [getAddress(live.ca)] } as never);
+    await loadV2();
+  } catch (e) {
+    msg("[data-v2-msg]", explain(e), "err");
+  }
+});
 
 // ---------------------------------------------------------------- start
 (async () => {

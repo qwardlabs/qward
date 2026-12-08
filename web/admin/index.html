@@ -8,7 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   </head>
   <body class="adm">
     <header class="bar">
@@ -53,10 +53,39 @@
           <p class="note">CA dicek dulu di chain: harus token yang diluncurkan factory launchpad, dan curve-nya harus menunjuk balik ke token itu. Website langsung memakai nilai baru tanpa build ulang.</p>
         </section>
 
-        <!-- buyback -->
+        <!-- buyback V2 (on-chain, automatic) -->
         <section class="card">
           <div class="head">
-            <h2>Buyback</h2>
+            <h2>Buyback otomatis (V2)</h2>
+            <button type="button" class="pill" data-v2-reload>Muat ulang</button>
+          </div>
+          <div class="kv">
+            <div><span>Fase</span><b data-v2-phase>–</b></div>
+            <div><span>Buyback</span><b data-v2-on>–</b></div>
+            <div><span>Creator fee</span><b class="mono" data-v2-creator>–</b></div>
+            <div><span>Pajak creator</span><b class="mono" data-v2-tax>–</b></div>
+            <div><span>Porsi fee ke buyback</span><b class="mono" data-v2-bps>–</b></div>
+            <div><span>Dana buyback menunggu</span><b class="mono" data-v2-pending>–</b></div>
+            <div><span>Progres graduation</span><b class="mono" data-v2-grad>–</b></div>
+          </div>
+          <h3>Vault hasil buyback (vesting 5 tahun)</h3>
+          <div class="kv">
+            <div><span>Total terkunci</span><b class="mono" data-v2-locked>–</b></div>
+            <div><span>Sudah vesting</span><b class="mono" data-v2-vested>–</b></div>
+            <div><span>Bisa diklaim</span><b class="mono" data-v2-releasable>–</b></div>
+            <div><span>Sudah diklaim</span><b class="mono" data-v2-released>–</b></div>
+          </div>
+          <div class="row">
+            <button class="pill solid" type="button" data-v2-toggle disabled>Nyalakan buyback</button>
+            <button class="pill" type="button" data-v2-release disabled>Klaim token vesting</button>
+          </div>
+          <p class="msg" data-v2-msg></p>
+          <p class="note">Di launchpad V2, buyback berjalan otomatis: sebagian fee trading dipakai membeli token ini, lalu token hasilnya dikunci di vault dan vesting selama 5 tahun ke penerima fee creator. Yang bisa menyalakan buyback dan mengklaim vesting hanya wallet penerima fee creator. Menyalakan buyback memakai bagian fee creator.</p>
+        </section>
+        <!-- buyback manual -->
+        <section class="card">
+          <div class="head">
+            <h2>Buyback manual</h2>
             <button type="button" class="pill solid" data-connect>Connect wallet</button>
           </div>
           <div class="wallets" data-wallets hidden></div>

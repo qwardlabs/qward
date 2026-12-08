@@ -75,3 +75,29 @@ input:focus, select:focus { outline: none; border-color: var(--accent); }
 .hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
 .hist li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding: 6px 0; }
 .hist a { color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ================================================================ mono skin (same look as the site) */
+:root {
+  --bg: #0b0b0c;
+  --card: #0e0e10;
+  --line: #2e2e33;
+  --text: #f2f2f3;
+  --text-2: #b9b9bf;
+  --text-3: #77777e;
+  --accent: #f2f2f3;
+  --ok: #4cc38a;
+  --bad: #ef5a5a;
+  --sans: "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+body.adm { background: radial-gradient(circle, #1d1d20 0.8px, transparent 1px) 0 0 / 12px 12px, var(--bg); }
+.card, .info, .kv, .pill, input, select, .wc img { border-radius: 0; }
+.card { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.info { background: var(--bg); }
+input, select { background: var(--bg); }
+h1, h2 { font-weight: 500; letter-spacing: -0.04em; }
+h3, .kv span, label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; }
+h3::before { content: "[\25A3] "; color: var(--text-3); }
+.pill.solid { background: var(--text); color: var(--bg); border-color: var(--text); }
+.brand span { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }

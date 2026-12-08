@@ -10,12 +10,12 @@ export default defineConfig({
     // the scanner imports the engine from ../engine
     fs: { allow: [".."] },
     // the admin API (deploy/admin/server.mjs) when run locally
-    proxy: { "/api/admin": "http://127.0.0.1:8787" },
+    proxy: { "/api/admin": "http://127.0.0.1:8797" },
   },
   preview: {
     host: "127.0.0.1",
     port: 4173,
-    proxy: { "/api/admin": "http://127.0.0.1:8787" },
+    proxy: { "/api/admin": "http://127.0.0.1:8797" },
   },
   build: {
     rollupOptions: {
