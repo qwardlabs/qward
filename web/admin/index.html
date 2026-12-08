@@ -97,26 +97,21 @@
             <div><span>Saldo token</span><b class="mono" data-bb-bal>–</b></div>
           </div>
           <form data-bb-form>
-            <div class="row">
-              <label class="grow">Jumlah ETH
-                <input class="mono" name="amount" inputmode="decimal" placeholder="0.01" autocomplete="off" />
-              </label>
-              <label>Slippage
-                <select name="slip">
-                  <option value="100">1%</option>
-                  <option value="300" selected>3%</option>
-                  <option value="500">5%</option>
-                </select>
-              </label>
+            <label>Jumlah ETH
+              <input class="mono big" name="amount" inputmode="decimal" placeholder="0.0" autocomplete="off" />
+            </label>
+            <div class="quick" data-bb-quick>
+              <button type="button" class="pill" data-amt="0.01">0.01</button>
+              <button type="button" class="pill" data-amt="0.05">0.05</button>
+              <button type="button" class="pill" data-amt="0.1">0.1</button>
+              <button type="button" class="pill" data-amt="0.5">0.5</button>
+              <button type="button" class="pill" data-amt="1">1</button>
             </div>
-            <div class="info" data-bb-quote hidden></div>
-            <div class="row">
-              <button class="pill" type="button" data-bb-quote-btn disabled>Hitung</button>
-              <button class="pill solid" type="submit" data-bb-buy disabled>Buyback</button>
-            </div>
+            <p class="est mono" data-bb-est>≈ –</p>
+            <button class="pill solid wide" type="submit" data-bb-buy disabled>Buy</button>
             <p class="msg" data-bb-msg></p>
           </form>
-          <p class="note">Transaksi ditandatangani di wallet kamu. Token hasil buyback masuk ke wallet yang connect. Sebelum dikirim, transaksinya disimulasikan dulu, dan batas minimum token dipasang sesuai slippage.</p>
+          <p class="note">Isi jumlah ETH, klik Buy, lalu setujui di wallet. Token masuk ke wallet yang connect. Transaksi disimulasikan dulu sebelum dikirim.</p>
           <h3>Riwayat buyback wallet ini</h3>
           <ol class="hist" data-bb-hist><li class="muted">Connect wallet untuk melihat riwayat.</li></ol>
         </section>

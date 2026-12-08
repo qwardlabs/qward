@@ -278,10 +278,9 @@ async function loadCurve() {
 
 function syncButtons() {
   const ready = Boolean(curve && W.account && !graduated && nativePair);
-  if (!nativePair) msg("[data-bb-msg]", "Token ini dipasangkan dengan token lain, bukan ETH. Buyback manual dengan ETH tidak tersedia.");
-  $<HTMLButtonElement>("[data-bb-quote-btn]").disabled = !ready;
+  if (!nativePair) msg("[data-bb-msg]", "Token ini dipasangkan dengan token lain, bukan ETH. Buy dengan ETH tidak tersedia.");
   $<HTMLButtonElement>("[data-bb-buy]").disabled = !(ready && quote);
-  if (graduated && live.buy_url) msg("[data-bb-msg]", `Token sudah graduated ke Uniswap v4. Buyback lewat ${live.buy_url}`);
+  if (graduated && live.buy_url) msg("[data-bb-msg]", `Token sudah graduated ke Uniswap v4. Beli lewat ${live.buy_url}`);
 }
 
 async function refresh() {
@@ -300,53 +299,46 @@ async function refresh() {
 
 function clearQuote() {
   quote = null;
-  show($("[data-bb-quote]"), false);
+  $("[data-bb-est]").textContent = "≈ –";
   syncButtons();
 }
-bbField("amount").addEventListener("input", clearQuote);
-(bbForm.elements.namedItem("slip") as HTMLSelectElement).addEventListener("change", clearQuote);
 
-async function makeQuote() {
-  if (!curve || !W.account) throw new Error("Connect wallet dan isi CA dulu.");
+// A quiet guard, not a setting: the buy reverts if the price moves more than this between estimate and inclusion.
+const GUARD_BPS = 500n;
+let estTimer: number | undefined;
+
+async function estimate() {
+  if (!curve || !W.account) return clearQuote();
   const raw = bbField("amount").value.trim().replace(",", ".");
-  if (!/^\d*\.?\d+$/.test(raw)) throw new Error("Isi jumlah ETH, misalnya 0.01");
+  if (!/^d*.?d+$/.test(raw)) return clearQuote();
   const amount = parseEther(raw);
-  if (amount <= 0n) throw new Error("Jumlah harus lebih dari 0.");
-  const slip = BigInt((bbForm.elements.namedItem("slip") as HTMLSelectElement).value);
-  const launched = await publicClient.readContract({ address: curve, abi: CURVE_ABI, functionName: "launchedAt" });
-  if (BigInt(Math.floor(Date.now() / 1000)) - launched < 120n) throw new Error("Token baru diluncurkan kurang dari 2 menit lalu; launchpad mengenakan snipe tax tinggi di awal. Tunggu sebentar.");
-  const { result } = await publicClient.simulateContract({ address: curve, abi: CURVE_ABI, functionName: "buy", args: [amount, 0n, W.account], value: amount, account: W.account });
-  const out = result as bigint;
-  const min = (out * (10_000n - slip)) / 10_000n;
-  quote = { amount, out, min };
-  const box = $("[data-bb-quote]");
-  box.innerHTML = "";
-  for (const [k, v] of [
-    ["Bayar", `${formatEther(amount)} ETH (termasuk fee curve)`],
-    ["Perkiraan dapat", `${fmtTok(out)} ${live.symbol ?? ""}`],
-    ["Minimal diterima", `${fmtTok(min)} ${live.symbol ?? ""}`],
-    ["Penerima", `${short(W.account)} (wallet ini)`],
-  ]) {
-    const d = document.createElement("div");
-    d.innerHTML = `<span class="muted"></span> <b></b>`;
-    d.querySelector("span")!.textContent = k;
-    d.querySelector("b")!.textContent = v;
-    box.appendChild(d);
-  }
-  show(box, true);
-  syncButtons();
-}
-
-$("[data-bb-quote-btn]").addEventListener("click", async () => {
-  msg("[data-bb-msg]", "Menghitung…");
+  if (amount <= 0n) return clearQuote();
   try {
-    await makeQuote();
-    msg("[data-bb-msg]", "Cek angkanya, lalu klik Buyback dan setujui di wallet.");
+    const { result } = await publicClient.simulateContract({ address: curve, abi: CURVE_ABI, functionName: "buy", args: [amount, 0n, W.account], value: amount, account: W.account });
+    const out = result as bigint;
+    quote = { amount, out, min: (out * (10_000n - GUARD_BPS)) / 10_000n };
+    $("[data-bb-est]").textContent = `≈ ${fmtTok(out)} ${live.symbol ?? ""}`;
+    msg("[data-bb-msg]", "");
   } catch (e) {
-    clearQuote();
+    quote = null;
+    $("[data-bb-est]").textContent = "≈ –";
     msg("[data-bb-msg]", explain(e), "err");
   }
-});
+  syncButtons();
+}
+const scheduleEstimate = () => {
+  quote = null;
+  syncButtons();
+  window.clearTimeout(estTimer);
+  estTimer = window.setTimeout(() => void estimate(), 350);
+};
+bbField("amount").addEventListener("input", scheduleEstimate);
+document.querySelectorAll<HTMLButtonElement>("[data-amt]").forEach((b) =>
+  b.addEventListener("click", () => {
+    bbField("amount").value = b.dataset.amt!;
+    scheduleEstimate();
+  }),
+);
 
 bbForm.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -354,7 +346,8 @@ bbForm.addEventListener("submit", async (e) => {
   const q = quote;
   $<HTMLButtonElement>("[data-bb-buy]").disabled = true;
   try {
-    msg("[data-bb-msg]", "Simulasi ulang…");
+    const launched = await publicClient.readContract({ address: curve, abi: CURVE_ABI, functionName: "launchedAt" });
+    if (BigInt(Math.floor(Date.now() / 1000)) - launched < 120n) throw new Error("Token baru diluncurkan kurang dari 2 menit lalu; ada snipe tax tinggi di awal. Tunggu sebentar.");
     const { request } = await publicClient.simulateContract({ address: curve, abi: CURVE_ABI, functionName: "buy", args: [q.amount, q.min, W.account], value: q.amount, account: W.account });
     msg("[data-bb-msg]", "Setujui transaksi di wallet…");
     const hash = (await W.client.writeContract({ ...request, account: W.account, chain: robinhood })) as Hex;
@@ -363,9 +356,9 @@ bbForm.addEventListener("submit", async (e) => {
     if (r.status !== "success") throw new Error(`Transaksi gagal: ${hash}`);
     const el = $("[data-bb-msg]");
     el.className = "msg ok";
-    el.replaceChildren("Buyback berhasil. ", Object.assign(document.createElement("a"), { href: txUrl(hash), target: "_blank", rel: "noopener", textContent: "Lihat transaksi" }));
-    clearQuote();
+    el.replaceChildren("Buy berhasil. ", Object.assign(document.createElement("a"), { href: txUrl(hash), target: "_blank", rel: "noopener", textContent: "Lihat transaksi" }));
     bbField("amount").value = "";
+    clearQuote();
     await refresh();
   } catch (err) {
     msg("[data-bb-msg]", explain(err), "err");
